@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Case #{{ c.id }} · DisputeIQ{% endblock %}{% block body %}
+{% macro rows(t) %}<td>{{ t.txn_id }}</td><td style="white-space:nowrap">{{ t.timestamp }}</td><td>{{ t.type }}</td><td class="num">{{ t.amount|money }}</td><td class="num">{{ t.old_balance|money }}</td><td class="num">{{ t.new_balance|money }}</td><td>{{ t.counterparty }}</td><td>{{ t.status }}</td>{% endmacro %}
+<div class="top"><div><h1>Case #{{ c.id }}: {{ d.a1.dispute_type }}</h1><p>{{ c.customer }} · account {{ d.a1.account or 'unknown' }} · opened {{ c.created }}</p></div>
+<span class="chip {{ 'Decided' if c.final else d.a1.urgency }}">{{ 'Decided' if c.final else d.a1.urgency ~ ' urgency' }}</span></div>
+<p class="quote">“{{ c.ticket }}”</p>
+<div class="rail">
+<div class="st"><div class="dot {{ 'ok' }}">1</div><b>Ticket</b><span>{{ d.a1.dispute_type }}, {{ d.a1.urgency }} urgency</span></div>
+<div class="st"><div class="dot {{ d.a2.flags[0][0] if d.a2.flags else 'warn' }}">2</div><b>Verification</b><span>{{ d.a2.flags[0][1] if d.a2.found else d.a2.flags[0][1] }}</span></div>
+<div class="st"><div class="dot {{ d.a3.level }}">3</div><b>Balance and cheque</b><span>{{ d.a3.headline }}</span></div>
+<div class="st"><div class="dot {{ d.a4.level }}">4</div><b>Fraud</b><span>{{ d.a4.headline }}</span></div>
+<div class="st"><div class="dot {{ d.a5.level }}">5</div><b>AML</b><span>{{ d.a5.headline }}</span></div></div>
+<div class="case"><div class="stack">
+<details class="card" open><summary>Agent 1 · What the customer is asking <span class="chip">link 1</span></summary><div class="in"><dl class="kv">
+<dt>Dispute type</dt><dd>{{ d.a1.dispute_type }}</dd><dt>Urgency</dt><dd>{{ d.a1.urgency }}</dd><dt>Amount</dt><dd>{{ d.a1.amount|money }}</dd><dt>Date</dt><dd>{{ d.a1.date or 'not stated' }}</dd><dt>Channel</dt><dd>{{ d.a1.channel }}</dd><dt>Account</dt><dd>{{ d.a1.account or 'not stated' }}</dd></dl></div></details>
+<details class="card" open><summary>Agent 2 · Bank records check <span class="chip">link 2</span></summary><div class="in"><ul class="flags">{% for l,t in d.a2.flags %}<li class="{{ l }}">{{ t }}</li>{% endfor %}</ul>
+{% if d.a2.found %}<h3 style="margin:18px 0 8px">Account activity around the disputed transaction</h3><div class="scroll"><table><thead><tr><th>ID</th><th>Time</th><th>Type</th><th class="num">Amount</th><th class="num">Before</th><th class="num">After</th><th>Counterparty</th><th>Status</th></tr></thead><tbody>
+{% for t in d.a2.history %}{% if t.txn_id==d.a2.txn.txn_id %}<tr class="hit">{{ rows(t) }}{% else %}<tr>{{ rows(t) }}{% endif %}</tr>{% endfor %}</tbody></table></div>{% endif %}</div></details>
+<details class="card"><summary>Agent 3 · Cheque bounce and low balance <span class="chip {{ d.a3.level }}">link 3</span></summary><div class="in"><p>{{ d.a3.headline }}</p>
+{% if d.a3.cheque %}<dl class="kv"><dt>Cheque no.</dt><dd>{{ d.a3.cheque.cheque_no }}</dd><dt>Payee</dt><dd>{{ d.a3.cheque.payee }}</dd><dt>Bank</dt><dd>{{ d.a3.cheque.bank }}</dd><dt>Amount</dt><dd>{{ d.a3.cheque.amount|money }}</dd><dt>Read by</dt><dd>{{ d.a3.cheque.source }}</dd></dl>{% endif %}
+<p class="mute">The bounce label is rule-based: amount above available balance.</p></div></details>
+<details class="card"><summary>Agent 4 · Fraud score <span class="chip {{ d.a4.level }}">{{ d.a4.score }}/100</span></summary><div class="in">
+<table><thead><tr><th>Risk factor</th><th class="num">Points</th></tr></thead><tbody>{% for n,p in d.a4.factors %}<tr><td>{{ n }}</td><td class="num">+{{ p }}</td></tr>{% else %}<tr><td colspan="2" class="mute">No risk factors triggered.</td></tr>{% endfor %}</tbody></table></div></details>
+<details class="card"><summary>Agent 5 · AML screening <span class="chip {{ d.a5.level }}">{{ 'Flag' if d.a5.level=='risk' else 'Clear' if d.a5.level=='ok' else 'Watch' }}</span></summary><div class="in"><ul class="flags">{% for s in d.a5.signals %}<li class="{{ d.a5.level }}">{{ s }}</li>{% endfor %}</ul></div></details>
+<div class="card"><h2>Case history</h2><table><tbody>{% for l in logs %}<tr><td>{{ l.ts }}</td><td>{{ l.actor }}</td><td><b>{{ l.action }}</b><br><span class="mute">{{ l.detail }}</span></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card panel"><h2>Officer decision</h2><div class="sug"><span class="mute">Agents suggest</span><b>{{ d.suggested }}</b><ul style="margin:8px 0 0;padding-left:18px">{% for r in d.reasons %}<li>{{ r }}</li>{% endfor %}</ul></div>
+{% if c.final %}<div class="done"><b>{{ c.final }}</b><br>{{ c.officer }} · {{ c.decided }}<br>{{ c.note or 'No note' }}</div>
+{% else %}<form method="post" action="{{ url_for('decide',cid=c.id) }}">{% for o in outcomes %}<label class="opt"><input type="radio" name="final" value="{{ o }}" required {{ 'checked' if o==d.suggested }}> {{ o }}</label>{% endfor %}
+<label class="f" for="officer">Your name</label><input type="text" id="officer" name="officer" placeholder="Officer name" required>
+<label class="f" for="note">Reason for your decision</label><textarea id="note" name="note" rows="3"></textarea>
+<p><button class="btn" type="submit" style="width:100%">Record decision</button></p></form>{% endif %}</div></div>{% endblock %}

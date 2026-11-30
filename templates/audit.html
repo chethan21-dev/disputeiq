@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Audit trail · DisputeIQ{% endblock %}{% block body %}
+<div class="top"><div><h1>Audit trail</h1><p>Every case build and every officer decision, newest first.</p></div></div>
+<div class="card scroll"><table><thead><tr><th>Time</th><th>Case</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>
+{% for l in logs %}<tr><td>{{ l.ts }}</td><td><a href="{{ url_for('case',cid=l.case_id) }}">#{{ l.case_id }}</a></td><td>{{ l.actor }}</td><td><b>{{ l.action }}</b></td><td>{{ l.detail }}</td></tr>
+{% else %}<tr><td colspan="5" class="mute">Nothing logged yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

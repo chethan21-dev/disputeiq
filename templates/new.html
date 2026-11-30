@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}New ticket · DisputeIQ{% endblock %}{% block body %}
+<div class="top"><div><h1>New customer ticket</h1><p>Paste the customer's complaint. Agent 1 reads it and the chain runs automatically.</p></div></div>
+<div class="grid2"><form class="card" method="post">{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<label class="f" for="ticket">Complaint text</label><textarea id="ticket" name="ticket" rows="6" placeholder="Describe what happened, including amount, date and account (for example ACC1001)">{{ text }}</textarea>
+<div class="row"><div><label class="f" for="customer">Customer name</label><input type="text" id="customer" name="customer" placeholder="Optional"></div>
+<div><label class="f" for="account">Account (if not in the text)</label><input type="text" id="account" name="account" placeholder="ACC1001"></div></div>
+<p><button class="btn" type="submit">Build case file</button></p></form>
+<div class="card"><h2>Try a sample</h2><p class="mute">Each sample matches seeded bank records.</p>
+{% for n,t,h in samples %}<p><button type="button" class="btn ghost" style="width:100%;text-align:left" data-t="{{ t }}">{{ n }}</button></p>{% endfor %}</div></div>
+<script>document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.getElementById('ticket').value=b.dataset.t;document.getElementById('ticket').focus()})</script>{% endblock %}

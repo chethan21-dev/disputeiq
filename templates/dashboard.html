@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Case queue · DisputeIQ{% endblock %}{% block body %}
+<div class="top"><div><h1>Case queue</h1><p>Every ticket arrives with a five-agent case file already built.</p></div><a class="btn" href="{{ url_for('new') }}">Open a new ticket</a></div>
+<div class="band"><div><b>{{ open_n }}</b><small>Awaiting an officer</small></div><div><b>{{ high }}</b><small>Open and high urgency</small></div>
+<div><b>{{ decided_n }}</b><small>Decided and logged</small></div><div><b>{{ agree if agree is not none else '–' }}{{ '%' if agree is not none }}</b><small>Officer agreed with suggestion</small></div></div>
+<div class="grid2"><div class="card"><div class="tabs">{% for k,l in [('all','All'),('open','Open'),('decided','Decided')] %}<a class="{{ 'on' if flt==k }}" href="?status={{ k }}">{{ l }}</a>{% endfor %}</div>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Customer</th><th>Dispute type</th><th class="num">Amount</th><th>Urgency</th><th>Fraud</th><th>AML</th><th>Suggested</th><th>Status</th></tr></thead><tbody>
+{% for c in cases %}{% set d=c.d %}<tr><td><a href="{{ url_for('case',cid=c.id) }}">#{{ c.id }}</a></td><td>{{ c.customer }}</td><td>{{ d.a1.dispute_type }}</td>
+<td class="num">{{ d.a1.amount|money }}</td><td><span class="chip {{ d.a1.urgency }}">{{ d.a1.urgency }}</span></td>
+<td><span class="chip {{ d.a4.level }}">{{ d.a4.score }}</span></td><td><span class="chip {{ d.a5.level }}">{{ 'Flag' if d.a5.level=='risk' else 'Clear' if d.a5.level=='ok' else 'Watch' }}</span></td>
+<td>{{ d.suggested }}</td><td><span class="chip {{ 'Decided' if c.final else 'warn' }}">{{ c.status }}</span></td></tr>
+{% else %}<tr><td colspan="9" class="mute">No cases here yet. <a href="{{ url_for('new') }}">Open a new ticket</a> to start.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><h2>Disputes by type</h2>{% for t,n in types %}<div class="bar"><span>{{ t }}</span><i style="width:{{ (n/total*100)|round }}%"></i><b>{{ n }}</b></div>{% endfor %}</div></div>{% endblock %}
